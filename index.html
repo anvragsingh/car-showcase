@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoVision AI — Interactive Car Showcase</title>
+  <meta name="description" content="An interactive car customization showcase powered by Generative AI. Customize colors, wheels, and let AI suggest the perfect build for you."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     LOADING SCREEN
+══════════════════════════════════════════════ -->
+<div id="loadingScreen">
+  <div class="loader-content">
+    <div class="loader-logo">AUTO<span>VISION</span></div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+    <div class="loader-text" id="loaderText">Initializing AI Engine…</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     GARAGE BACKGROUND
+══════════════════════════════════════════════ -->
+<div id="garageScene">
+  <canvas id="bgCanvas"></canvas>
+  <div id="spotlightGroup">
+    <div class="spotlight" id="spotlight1"></div>
+    <div class="spotlight" id="spotlight2"></div>
+  </div>
+  <div id="floorReflection"></div>
+  <div id="floorGrid"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════ -->
+<header id="mainHeader">
+  <div class="header-brand">
+    <span class="brand-icon">⬡</span>
+    AUTO<span class="brand-accent">VISION</span> AI
+  </div>
+  <nav class="header-nav">
+    <span class="nav-badge">SHOWROOM</span>
+  </nav>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     MAIN LAYOUT
+══════════════════════════════════════════════ -->
+<main id="appLayout">
+
+  <!-- LEFT SIDEBAR: Controls -->
+  <aside id="controlPanel">
+    <div class="panel-section" id="modelSection">
+      <h3 class="section-title"><span class="icon">🚗</span> Car Model</h3>
+      <div class="model-grid">
+        <button class="model-btn active" data-model="sedan" id="btn-sedan">
+          <div class="model-icon">🏎️</div>
+          <span>Sedan</span>
+        </button>
+        <button class="model-btn" data-model="suv" id="btn-suv">
+          <div class="model-icon">🚙</div>
+          <span>SUV</span>
+        </button>
+        <button class="model-btn" data-model="sports" id="btn-sports">
+          <div class="model-icon">🏁</div>
+          <span>Sports</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section" id="colorSection">
+      <h3 class="section-title"><span class="icon">🎨</span> Paint Color</h3>
+      <div class="color-grid">
+        <div class="color-swatch active" data-color="#e53e3e" style="background:#e53e3e;" title="Racing Red" id="swatch-0"></div>
+        <div class="color-swatch" data-color="#2d3748" style="background:#2d3748;" title="Midnight Black" id="swatch-1"></div>
+        <div class="color-swatch" data-color="#f6f6f6" style="background:#f6f6f6;" title="Pearl White" id="swatch-2"></div>
+        <div class="color-swatch" data-color="#3182ce" style="background:#3182ce;" title="Ocean Blue" id="swatch-3"></div>
+        <div class="color-swatch" data-color="#d4a017" style="background:#d4a017;" title="Gold Rush" id="swatch-4"></div>
+        <div class="color-swatch" data-color="#38a169" style="background:#38a169;" title="Forest Green" id="swatch-5"></div>
+        <div class="color-swatch" data-color="#805ad5" style="background:#805ad5;" title="Ultraviolet" id="swatch-6"></div>
+        <div class="color-swatch" data-color="#ed8936" style="background:#ed8936;" title="Sunset Orange" id="swatch-7"></div>
+      </div>
+      <div class="custom-color-row">
+        <label for="customColor">Custom:</label>
+        <input type="color" id="customColor" value="#e53e3e"/>
+        <span id="customColorHex">#e53e3e</span>
+      </div>
+    </div>
+
+    <div class="panel-section" id="wheelSection">
+      <h3 class="section-title"><span class="icon">⚙️</span> Wheel Style</h3>
+      <div class="wheel-grid">
+        <button class="wheel-btn active" data-wheel="stock" id="wbtn-stock">
+          <svg viewBox="0 0 40 40" class="wheel-preview"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="currentColor"/><line x1="20" y1="4" x2="20" y2="36" stroke="currentColor" stroke-width="1.5"/><line x1="4" y1="20" x2="36" y2="20" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Stock</span>
+        </button>
+        <button class="wheel-btn" data-wheel="sport" id="wbtn-sport">
+          <svg viewBox="0 0 40 40" class="wheel-preview"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="currentColor"/><line x1="20" y1="5" x2="20" y2="15" stroke="currentColor" stroke-width="2"/><line x1="20" y1="25" x2="20" y2="35" stroke="currentColor" stroke-width="2"/><line x1="5" y1="20" x2="15" y2="20" stroke="currentColor" stroke-width="2"/><line x1="25" y1="20" x2="35" y2="20" stroke="currentColor" stroke-width="2"/><line x1="8.6" y1="8.6" x2="15.5" y2="15.5" stroke="currentColor" stroke-width="2"/><line x1="24.5" y1="24.5" x2="31.4" y2="31.4" stroke="currentColor" stroke-width="2"/><line x1="31.4" y1="8.6" x2="24.5" y2="15.5" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="24.5" x2="8.6" y2="31.4" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Sport</span>
+        </button>
+        <button class="wheel-btn" data-wheel="chrome" id="wbtn-chrome">
+          <svg viewBox="0 0 40 40" class="wheel-preview"><circle cx="20" cy="20" r="16" fill="none" stroke="#aaa" stroke-width="2.5"/><circle cx="20" cy="20" r="4" fill="#ccc"/><path d="M20,4 L22,14 L20,12 L18,14 Z" fill="currentColor"/><path d="M20,36 L22,26 L20,28 L18,26 Z" fill="currentColor"/><path d="M4,20 L14,22 L12,20 L14,18 Z" fill="currentColor"/><path d="M36,20 L26,22 L28,20 L26,18 Z" fill="currentColor"/><path d="M8.6,8.6 L15,16 L13,14.5 L14.5,13 Z" fill="currentColor"/><path d="M31.4,31.4 L25,24 L27,25.5 L25.5,27 Z" fill="currentColor"/><path d="M31.4,8.6 L25,16 L25.5,13 L27,14.5 Z" fill="currentColor"/><path d="M8.6,31.4 L15,24 L13,25.5 L14.5,27 Z" fill="currentColor"/></svg>
+          <span>Chrome</span>
+        </button>
+        <button class="wheel-btn" data-wheel="offroad" id="wbtn-offroad">
+          <svg viewBox="0 0 40 40" class="wheel-preview"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg>
+          <span>Off-Road</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section" id="rimSection">
+      <h3 class="section-title"><span class="icon">✨</span> Rim Finish</h3>
+      <div class="rim-grid">
+        <button class="rim-btn active" data-rim="#1a1a1a" style="background:#1a1a1a;" id="rim-gloss" title="Gloss Black"></button>
+        <button class="rim-btn" data-rim="#c0c0c0" style="background:linear-gradient(135deg,#e8e8e8,#aaa);" id="rim-silver" title="Silver"></button>
+        <button class="rim-btn" data-rim="#d4a017" style="background:#d4a017;" id="rim-gold" title="Gold"></button>
+        <button class="rim-btn" data-rim="#b22222" style="background:#b22222;" id="rim-red" title="Red Sport"></button>
+        <button class="rim-btn" data-rim="#3182ce" style="background:#3182ce;" id="rim-blue" title="Blue Sport"></button>
+        <button class="rim-btn rim-body-match" data-rim="match" id="rim-match" title="Match Body">
+          <span>Body</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER: Car Display -->
+  <section id="carDisplay">
+    <div id="carStage">
+      <div id="carContainer">
+        <svg id="carSVG" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+          <!-- Car SVG is injected by car.js -->
+        </svg>
+      </div>
+      <div id="carLabel">
+        <span id="carModelLabel">Sedan</span>
+        <span id="carColorLabel" class="color-tag">Racing Red</span>
+      </div>
+    </div>
+
+    <!-- Action Feedback Toast -->
+    <div id="feedbackToast" class="toast hidden">
+      <span id="toastIcon">✓</span>
+      <span id="toastMsg">Applied!</span>
+    </div>
+
+    <!-- Bottom quick info bar -->
+    <div id="infoBar">
+      <div class="info-item"><span class="info-label">Model</span><span class="info-val" id="infoModel">Sedan</span></div>
+      <div class="info-item"><span class="info-label">Color</span><span class="info-val" id="infoColor">Racing Red</span></div>
+      <div class="info-item"><span class="info-label">Wheels</span><span class="info-val" id="infoWheels">Stock</span></div>
+      <div class="info-item"><span class="info-label">Rim</span><span class="info-val" id="infoRim">Gloss Black</span></div>
+    </div>
+  </section>
+
+  <!-- RIGHT SIDEBAR: AI Stylist -->
+  <aside id="aiPanel">
+    <div class="ai-header">
+      <div class="ai-logo">
+        <span class="ai-spark">✦</span>
+        <span>AI <strong>STYLIST</strong></span>
+      </div>
+      <p class="ai-subtext">Describe your vibe and let AI build your perfect ride</p>
+    </div>
+
+    <div class="ai-input-area">
+      <div class="theme-chips">
+        <button class="chip" data-theme="Sporty" id="chip-sporty">🏎️ Sporty</button>
+        <button class="chip" data-theme="Luxury" id="chip-luxury">👑 Luxury</button>
+        <button class="chip" data-theme="Off-Road" id="chip-offroad">🌲 Off-Road</button>
+        <button class="chip" data-theme="Classic" id="chip-classic">🎩 Classic</button>
+        <button class="chip" data-theme="Futuristic" id="chip-futuristic">🚀 Futuristic</button>
+      </div>
+      <div class="ai-input-row">
+        <input type="text" id="themeInput" placeholder="or type your own theme…" maxlength="40"/>
+        <button id="generateBtn">
+          <span id="generateBtnText">Generate</span>
+          <span class="btn-spark">✦</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="aiThinking" class="hidden">
+      <div class="thinking-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="thinking-label" id="thinkingLabel">Analyzing your style…</p>
+    </div>
+
+    <div id="suggestionsArea" class="hidden">
+      <div class="suggestions-header">
+        <span class="suggestions-title" id="suggestionsTitle">AI Suggestions</span>
+        <span class="suggestions-count" id="suggestionsCount">5 results</span>
+      </div>
+      <div id="suggestionCards"></div>
+    </div>
+
+    <div id="aiPlaceholder">
+      <div class="placeholder-icon">✦</div>
+      <p>Choose a theme above and click <strong>Generate</strong> to get AI-powered customization suggestions</p>
+    </div>
+  </aside>
+
+</main>
+
+<!-- Scripts -->
+<script src="car.js"></script>
+<script src="ai-stylist.js"></script>
+<script src="garage-bg.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
